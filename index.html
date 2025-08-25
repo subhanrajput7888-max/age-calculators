@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Premium Age Calculator - Calculate your exact age in years, months, days, hours, and minutes with our beautiful, responsive age calculator tool.">
+    <meta name="keywords" content="age calculator, calculate age, birth date calculator, age in days, age in months, exact age">
+    <meta name="author" content="Age Calculator Pro">
+    <meta property="og:title" content="Premium Age Calculator - Calculate Your Exact Age">
+    <meta property="og:description" content="Calculate your exact age in years, months, days, hours, and minutes with our premium age calculator tool.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Premium Age Calculator">
+    <meta name="twitter:description" content="Calculate your exact age with precision using our modern age calculator.">
+    
+    <title>Premium Age Calculator - Calculate Your Exact Age</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    Age Calculator Pro
+                </h1>
+                <nav class="nav">
+                    <a href="#calculator" class="nav-link">Calculator</a>
+                    <a href="#about" class="nav-link">About</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2 class="hero-title fade-in">Calculate Your Exact Age</h2>
+                    <p class="hero-subtitle fade-in">Discover your precise age in years, months, days, hours, and minutes with our premium calculator</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AdSense Placeholder Top -->
+        <section class="ad-section">
+            <div class="container">
+                <div class="ad-placeholder ad-top">
+                    <div class="ad-content">
+                        <i class="fas fa-ad"></i>
+                        <span>Advertisement Space</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator Section -->
+        <section id="calculator" class="calculator-section">
+            <div class="container">
+                <div class="calculator-wrapper">
+                    <div class="main-content">
+                        <div class="calculator-card slide-up">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    Age Calculator
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="ageForm" class="age-form">
+                                    <div class="form-group">
+                                        <label for="birthDate" class="form-label">
+                                            <i class="fas fa-calendar"></i>
+                                            Date of Birth
+                                        </label>
+                                        <input type="date" id="birthDate" class="form-input" required>
+                                        <div class="input-focus-border"></div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="currentDate" class="form-label">
+                                            <i class="fas fa-clock"></i>
+                                            Current Date (Optional)
+                                        </label>
+                                        <input type="date" id="currentDate" class="form-input">
+                                        <div class="input-focus-border"></div>
+                                        <small class="form-hint">Leave empty to use today's date</small>
+                                    </div>
+                                    
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-calculator"></i>
+                                            Calculate Age
+                                        </button>
+                                        <button type="button" id="resetBtn" class="btn btn-secondary">
+                                            <i class="fas fa-refresh"></i>
+                                            Reset
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="resultsSection" class="results-section hidden">
+                            <div class="results-card slide-up">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <i class="fas fa-chart-line"></i>
+                                        Your Age Results
+                                    </h3>
+                                    <button id="shareBtn" class="btn btn-share">
+                                        <i class="fas fa-share-alt"></i>
+                                        Share
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="age-display">
+                                        <div class="age-main">
+                                            <div class="age-number" id="mainAge">0</div>
+                                            <div class="age-label">Years Old</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="age-breakdown">
+                                        <div class="age-item">
+                                            <div class="age-value" id="years">0</div>
+                                            <div class="age-unit">Years</div>
+                                        </div>
+                                        <div class="age-item">
+                                            <div class="age-value" id="months">0</div>
+                                            <div class="age-unit">Months</div>
+                                        </div>
+                                        <div class="age-item">
+                                            <div class="age-value" id="days">0</div>
+                                            <div class="age-unit">Days</div>
+                                        </div>
+                                        <div class="age-item">
+                                            <div class="age-value" id="hours">0</div>
+                                            <div class="age-unit">Hours</div>
+                                        </div>
+                                        <div class="age-item">
+                                            <div class="age-value" id="minutes">0</div>
+                                            <div class="age-unit">Minutes</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="additional-info">
+                                        <div class="info-item">
+                                            <i class="fas fa-calendar-day"></i>
+                                            <span>Total Days: <strong id="totalDays">0</strong></span>
+                                        </div>
+                                        <div class="info-item">
+                                            <i class="fas fa-clock"></i>
+                                            <span>Total Hours: <strong id="totalHours">0</strong></span>
+                                        </div>
+                                        <div class="info-item">
+                                            <i class="fas fa-stopwatch"></i>
+                                            <span>Total Minutes: <strong id="totalMinutes">0</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar with Ad -->
+                    <aside class="sidebar">
+                        <div class="ad-placeholder ad-sidebar">
+                            <div class="ad-content">
+                                <i class="fas fa-ad"></i>
+                                <span>Sidebar Advertisement</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <div class="about-content">
+                    <div class="about-text slide-up">
+                        <h2 class="section-title">About Age Calculator Pro</h2>
+                        <p class="about-description">
+                            Our premium Age Calculator is designed to provide you with the most accurate and detailed age calculations. 
+                            Whether you're planning a birthday celebration, calculating age for official documents, or simply curious 
+                            about your exact age, our tool delivers precise results down to the minute.
+                        </p>
+                        <div class="features-grid">
+                            <div class="feature-item">
+                                <i class="fas fa-accuracy"></i>
+                                <h4>Precise Calculations</h4>
+                                <p>Get exact age in years, months, days, hours, and minutes</p>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-mobile-alt"></i>
+                                <h4>Mobile Friendly</h4>
+                                <p>Fully responsive design that works on all devices</p>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-share"></i>
+                                <h4>Easy Sharing</h4>
+                                <p>Share your age calculations with friends and family</p>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-lock"></i>
+                                <h4>Privacy Focused</h4>
+                                <p>No data is stored or transmitted to external servers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-text">
+                    <p>&copy; 2025 Age Calculator Pro. All rights reserved.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Age copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
