@@ -1,18 +1,21 @@
-class AgeCalculator {
+class AgeCalculatorApp {
     constructor() {
         this.initializeElements();
         this.attachEventListeners();
-        this.initializeAnimations();
+        this.loadBlogs();
+        this.checkCookieConsent();
         this.setDefaultCurrentDate();
     }
 
     initializeElements() {
+        // Navigation elements
+        this.navLinks = document.querySelectorAll('.nav-link');
+        this.sections = document.querySelectorAll('.section');
+
         // Form elements
         this.ageForm = document.getElementById('ageForm');
         this.birthDateInput = document.getElementById('birthDate');
-        this.currentDateInput = document.getElementById('currentDate');
         this.resetBtn = document.getElementById('resetBtn');
-        this.shareBtn = document.getElementById('shareBtn');
 
         // Result elements
         this.resultsSection = document.getElementById('resultsSection');
@@ -22,9 +25,16 @@ class AgeCalculator {
         this.daysDisplay = document.getElementById('days');
         this.hoursDisplay = document.getElementById('hours');
         this.minutesDisplay = document.getElementById('minutes');
-        this.totalDaysDisplay = document.getElementById('totalDays');
-        this.totalHoursDisplay = document.getElementById('totalHours');
-        this.totalMinutesDisplay = document.getElementById('totalMinutes');
+
+        // Blog elements
+        this.blogForm = document.getElementById('blogForm');
+        this.blogTitleInput = document.getElementById('blogTitle');
+        this.blogContentInput = document.getElementById('blogContent');
+        this.blogList = document.getElementById('blogList');
+
+        // Cookie banner elements
+        this.cookieBanner = document.getElementById('cookieBanner');
+        this.acceptCookiesBtn = document.getElementById('acceptCookies');
 
         // Toast notification
         this.toast = document.getElementById('toast');
@@ -35,49 +45,49 @@ class AgeCalculator {
     }
 
     attachEventListeners() {
-        this.ageForm.addEventListener('submit', (e) => this.handleFormSubmit(e));
-        this.resetBtn.addEventListener('click', () => this.resetForm());
-        this.shareBtn.addEventListener('click', () => this.shareResults());
+        // Navigation
+        this.navLinks.forEach(link => {
+            link.addEventListener('click', (e) => this.handleNavigation(e));
+        });
 
-        // Add input validation
+        // Age calculator
+        this.ageForm.addEventListener('submit', (e) => this.handleAgeCalculation(e));
+        this.resetBtn.addEventListener('click', () => this.resetAgeForm());
+
+        // Blog system
+        this.blogForm.addEventListener('submit', (e) => this.handleBlogSubmission(e));
+
+        // Cookie consent
+        this.acceptCookiesBtn.addEventListener('click', () => this.acceptCookies());
+
+        // Input validation
         this.birthDateInput.addEventListener('input', () => this.validateBirthDate());
-        this.currentDateInput.addEventListener('input', () => this.validateCurrentDate());
-
-        // Add smooth scroll for navigation
-        document.querySelectorAll('.nav-link').forEach(link => {
-            link.addEventListener('click', (e) => this.handleNavClick(e));
-        });
     }
 
-    initializeAnimations() {
-        // Observe elements for scroll animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animationPlayState = 'running';
-                }
-            });
-        }, observerOptions);
-
-        // Observe animated elements
-        document.querySelectorAll('.fade-in, .slide-up').forEach(el => {
-            el.style.animationPlayState = 'paused';
-            observer.observe(el);
-        });
+    // Navigation System
+    handleNavigation(e) {
+        e.preventDefault();
+        const targetSection = e.target.getAttribute('data-section');
+        this.showSection(targetSection);
+        
+        // Update active nav link
+        this.navLinks.forEach(link => link.classList.remove('active'));
+        e.target.classList.add('active');
     }
 
-    setDefaultCurrentDate() {
-        // Set current date as default
-        const today = new Date().toISOString().split('T')[0];
-        this.currentDateInput.value = today;
+    showSection(sectionId) {
+        // Hide all sections
+        this.sections.forEach(section => section.classList.remove('active'));
+        
+        // Show target section
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) {
+            targetSection.classList.add('active');
+        }
     }
 
-    handleFormSubmit(e) {
+    // Age Calculator System
+    handleAgeCalculation(e) {
         e.preventDefault();
         
         if (!this.validateInputs()) {
@@ -85,67 +95,9 @@ class AgeCalculator {
         }
 
         const birthDate = new Date(this.birthDateInput.value);
-        const currentDate = this.currentDateInput.value ? 
-            new Date(this.currentDateInput.value) : 
-            new Date();
+        const currentDate = new Date();
 
         this.calculateAge(birthDate, currentDate);
-    }
-
-    validateInputs() {
-        const birthDate = new Date(this.birthDateInput.value);
-        const currentDate = this.currentDateInput.value ? 
-            new Date(this.currentDateInput.value) : 
-            new Date();
-
-        // Check if birth date is provided
-        if (!this.birthDateInput.value) {
-            this.showError('Please enter your birth date.');
-            this.birthDateInput.focus();
-            return false;
-        }
-
-        // Check if birth date is in the future
-        if (birthDate > currentDate) {
-            this.showError('Birth date cannot be in the future.');
-            this.birthDateInput.focus();
-            return false;
-        }
-
-        // Check if birth date is too far in the past (reasonable limit)
-        const minDate = new Date();
-        minDate.setFullYear(minDate.getFullYear() - 150);
-        if (birthDate < minDate) {
-            this.showError('Please enter a valid birth date.');
-            this.birthDateInput.focus();
-            return false;
-        }
-
-        return true;
-    }
-
-    validateBirthDate() {
-        const birthDate = new Date(this.birthDateInput.value);
-        const currentDate = this.currentDateInput.value ? 
-            new Date(this.currentDateInput.value) : 
-            new Date();
-
-        if (this.birthDateInput.value && birthDate > currentDate) {
-            this.birthDateInput.setCustomValidity('Birth date cannot be in the future');
-        } else {
-            this.birthDateInput.setCustomValidity('');
-        }
-    }
-
-    validateCurrentDate() {
-        const birthDate = new Date(this.birthDateInput.value);
-        const currentDate = new Date(this.currentDateInput.value);
-
-        if (this.currentDateInput.value && this.birthDateInput.value && currentDate < birthDate) {
-            this.currentDateInput.setCustomValidity('Current date cannot be before birth date');
-        } else {
-            this.currentDateInput.setCustomValidity('');
-        }
     }
 
     calculateAge(birthDate, currentDate) {
@@ -156,13 +108,6 @@ class AgeCalculator {
     }
 
     getDetailedAge(birthDate, currentDate) {
-        const totalMs = currentDate.getTime() - birthDate.getTime();
-        
-        // Calculate total units
-        const totalMinutes = Math.floor(totalMs / (1000 * 60));
-        const totalHours = Math.floor(totalMs / (1000 * 60 * 60));
-        const totalDays = Math.floor(totalMs / (1000 * 60 * 60 * 24));
-
         // Calculate exact age
         let years = currentDate.getFullYear() - birthDate.getFullYear();
         let months = currentDate.getMonth() - birthDate.getMonth();
@@ -191,154 +136,83 @@ class AgeCalculator {
             days,
             hours: Math.abs(hours),
             minutes: Math.abs(minutes),
-            totalDays,
-            totalHours,
-            totalMinutes,
             birthDate: birthDate.toDateString(),
             currentDate: currentDate.toDateString()
         };
     }
 
-    displayResults(result) {
-        // Animate numbers counting up
-        this.animateValue(this.mainAgeDisplay, 0, result.years, 1000);
-        this.animateValue(this.yearsDisplay, 0, result.years, 800);
-        this.animateValue(this.monthsDisplay, 0, result.months, 900);
-        this.animateValue(this.daysDisplay, 0, result.days, 1000);
-        this.animateValue(this.hoursDisplay, 0, result.hours, 1100);
-        this.animateValue(this.minutesDisplay, 0, result.minutes, 1200);
-
-        // Display totals with formatting
-        setTimeout(() => {
-            this.animateValue(this.totalDaysDisplay, 0, result.totalDays, 600);
-            this.animateValue(this.totalHoursDisplay, 0, result.totalHours, 700);
-            this.animateValue(this.totalMinutesDisplay, 0, result.totalMinutes, 800);
-        }, 500);
-    }
-
-    animateValue(element, start, end, duration) {
-        const startTime = performance.now();
-        const startValue = start;
-        const endValue = end;
-
-        const updateValue = (currentTime) => {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            
-            // Easing function for smooth animation
-            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-            const currentValue = Math.floor(startValue + (endValue - startValue) * easeOutQuart);
-            
-            element.textContent = this.formatNumber(currentValue);
-
-            if (progress < 1) {
-                requestAnimationFrame(updateValue);
-            }
-        };
-
-        requestAnimationFrame(updateValue);
-    }
-
-    formatNumber(num) {
-        return num.toLocaleString();
-    }
-
-    showResultsSection() {
-        this.resultsSection.classList.remove('hidden');
+    // Blog System
+    handleBlogSubmission(e) {
+        e.preventDefault();
         
-        // Scroll to results with smooth animation
-        setTimeout(() => {
-            this.resultsSection.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }, 300);
-    }
+        const title = this.blogTitleInput.value.trim();
+        const content = this.blogContentInput.value.trim();
 
-    resetForm() {
-        // Add loading animation to reset button
-        this.resetBtn.classList.add('loading');
-        
-        setTimeout(() => {
-            this.ageForm.reset();
-            this.setDefaultCurrentDate();
-            this.resultsSection.classList.add('hidden');
-            this.currentResult = null;
-            this.resetBtn.classList.remove('loading');
-            
-            // Clear any validation messages
-            this.birthDateInput.setCustomValidity('');
-            this.currentDateInput.setCustomValidity('');
-            
-            // Focus on birth date input
-            this.birthDateInput.focus();
-        }, 300);
-    }
-
-    shareResults() {
-        if (!this.currentResult) {
-            this.showToast('No results to share!', 'error');
+        if (!title || !content) {
+            this.showToast('Please fill in both title and content.', 'error');
             return;
         }
 
-        const shareText = this.generateShareText(this.currentResult);
+        const blog = {
+            id: Date.now(),
+            title: title,
+            content: content,
+            date: new Date().toLocaleDateString()
+        };
+
+        this.addBlog(blog);
+        this.blogForm.reset();
+        this.showToast('Blog post added successfully!');
+    }
+
+    addBlog(blog) {
+        // Get existing blogs from localStorage
+        const blogs = this.getBlogsFromStorage();
         
-        // Try to use Web Share API first
-        if (navigator.share) {
-            navigator.share({
-                title: 'My Age Calculation',
-                text: shareText,
-                url: window.location.href
-            }).catch(() => {
-                // Fallback to clipboard
-                this.copyToClipboard(shareText);
-            });
-        } else {
-            // Fallback to clipboard
-            this.copyToClipboard(shareText);
+        // Add new blog to the beginning
+        blogs.unshift(blog);
+        
+        // Save to localStorage
+        localStorage.setItem('ageCalculatorBlogs', JSON.stringify(blogs));
+        
+        // Refresh the blog list display
+        this.displayBlogs();
+    }
+
+    deleteBlog(blogId) {
+        if (confirm('Are you sure you want to delete this blog post?')) {
+            // Get existing blogs from localStorage
+            const blogs = this.getBlogsFromStorage();
+            
+            // Filter out the blog with matching ID
+            const filteredBlogs = blogs.filter(blog => blog.id !== blogId);
+            
+            // Save updated list to localStorage
+            localStorage.setItem('ageCalculatorBlogs', JSON.stringify(filteredBlogs));
+            
+            // Refresh the blog list display
+            this.displayBlogs();
+            
+            this.showToast('Blog post deleted successfully!');
         }
     }
 
-    generateShareText(result) {
-        return `🎂 My Age Calculation:
-📅 ${result.years} years, ${result.months} months, ${result.days} days
-⏰ ${result.hours} hours, ${result.minutes} minutes
-📊 Total: ${this.formatNumber(result.totalDays)} days | ${this.formatNumber(result.totalHours)} hours | ${this.formatNumber(result.totalMinutes)} minutes
-
-Calculated with Age Calculator Pro! 🚀`;
-    }
-
-    copyToClipboard(text) {
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(text).then(() => {
-                this.showToast('Age calculation copied to clipboard!');
-            }).catch(() => {
-                this.fallbackCopyToClipboard(text);
-            });
-        } else {
-            this.fallbackCopyToClipboard(text);
+    // Cookie Consent System
+    checkCookieConsent() {
+        const cookieAccepted = localStorage.getItem('cookieConsent');
+        
+        if (!cookieAccepted) {
+            this.cookieBanner.classList.remove('hidden');
         }
     }
 
-    fallbackCopyToClipboard(text) {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        
-        try {
-            document.execCommand('copy');
-            this.showToast('Age calculation copied to clipboard!');
-        } catch (err) {
-            this.showToast('Unable to copy to clipboard', 'error');
-        }
-        
-        document.body.removeChild(textArea);
+    acceptCookies() {
+        localStorage.setItem('cookieConsent', 'true');
+        this.cookieBanner.classList.add('hidden');
+        this.showToast('Cookie preferences saved!');
     }
 
+    // Toast Notification System
     showToast(message, type = 'success') {
         this.toastMessage.textContent = message;
         this.toast.className = `toast ${type}`;
@@ -349,85 +223,13 @@ Calculated with Age Calculator Pro! 🚀`;
             this.toast.classList.add('hidden');
         }, 3000);
     }
-
-    showError(message) {
-        this.showToast(message, 'error');
-    }
-
-    handleNavClick(e) {
-        e.preventDefault();
-        const targetId = e.target.getAttribute('href');
-        const targetElement = document.querySelector(targetId);
-        
-        if (targetElement) {
-            targetElement.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-    }
-}
-
-// Utility functions for enhanced UX
-class UIEnhancements {
-    static init() {
-        this.addScrollEffects();
-        this.addParallaxEffect();
-        this.addKeyboardShortcuts();
-    }
-
-    static addScrollEffects() {
-        let lastScrollTop = 0;
-        const header = document.querySelector('.header');
-        
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            
-            // Hide/show header on scroll
-            if (scrollTop > lastScrollTop && scrollTop > 100) {
-                header.style.transform = 'translateY(-100%)';
-            } else {
-                header.style.transform = 'translateY(0)';
-            }
-            
-            lastScrollTop = scrollTop;
-        });
-    }
-
-    static addParallaxEffect() {
-        window.addEventListener('scroll', () => {
-            const scrolled = window.pageYOffset;
-            const hero = document.querySelector('.hero');
-            
-            if (hero) {
-                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
-            }
-        });
-    }
-
-    static addKeyboardShortcuts() {
-        document.addEventListener('keydown', (e) => {
-            // Ctrl/Cmd + Enter to calculate
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                e.preventDefault();
-                const form = document.getElementById('ageForm');
-                form.dispatchEvent(new Event('submit'));
-            }
-            
-            // Escape to reset
-            if (e.key === 'Escape') {
-                const resetBtn = document.getElementById('resetBtn');
-                if (resetBtn) {
-                    resetBtn.click();
-                }
-            }
-        });
-    }
 }
 
 // Initialize the application when DOM is loaded
+let app;
+
 document.addEventListener('DOMContentLoaded', () => {
-    new AgeCalculator();
+    app = new AgeCalculatorApp();
     UIEnhancements.init();
     
     // Add loading animation to page
@@ -439,29 +241,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 500);
 });
 
-// Performance optimization: Debounce scroll events
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-// Service Worker registration for better performance (optional)
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        // Note: Service worker file would need to be created separately
-        // This is just a placeholder for future enhancement
-        console.log('Age Calculator loaded successfully!');
-    });
-}
-
-// Export for potential module usage
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { AgeCalculator, UIEnhancements };
-}
+// More functionality...
